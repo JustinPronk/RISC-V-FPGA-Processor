@@ -2,7 +2,7 @@
 
 A single-cycle RV32I RISC-V core written in Verilog, built as an FPGA project. Target: Intel/Altera via Quartus. Simulation: Icarus Verilog (and/or Questa).
 
-**Status: work in progress.** The datapath is wired up and runs a small hand-assembled program. Most of the ISA is implemented but not yet verified; see the roadmap below.
+**Status: work in progress.** The single-cycle datapath is complete and passes a 39-check self-checking test covering every implemented instruction. Remaining Phase 1 work is sub-word loads/stores and the official compliance suite; see the roadmap below.
 
 ## Architecture
 
@@ -26,13 +26,13 @@ A single-cycle RV32I RISC-V core written in Verilog, built as an FPGA project. T
 
 | Group | Instructions | Implemented | Verified |
 |---|---|---|---|
-| Immediate ALU | `addi`, `slti`, `sltiu`, `xori`, `ori`, `andi`, `slli`, `srli`, `srai` | Yes | `addi` only |
-| Register ALU | `add`, `sub`, `sll`, `slt`, `sltu`, `xor`, `srl`, `sra`, `or`, `and` | Yes | `add` only |
+| Immediate ALU | `addi`, `slti`, `sltiu`, `xori`, `ori`, `andi`, `slli`, `srli`, `srai` | Yes | Yes |
+| Register ALU | `add`, `sub`, `sll`, `slt`, `sltu`, `xor`, `srl`, `sra`, `or`, `and` | Yes | Yes |
 | Loads / stores | `lw`, `sw` | Yes | Yes |
 | Sub-word loads / stores | `lb`, `lh`, `lbu`, `lhu`, `sb`, `sh` | No | No |
-| Branches | `beq`, `bne`, `blt`, `bge`, `bltu`, `bgeu` | Yes | No |
-| Jumps | `jal`, `jalr` | Yes | No |
-| Upper immediates | `lui`, `auipc` | Yes | No |
+| Branches | `beq`, `bne`, `blt`, `bge`, `bltu`, `bgeu` | Yes | Yes (taken and not taken) |
+| Jumps | `jal`, `jalr` | Yes | Yes |
+| Upper immediates | `lui`, `auipc` | Yes | Yes |
 | System | `fence`, `ecall`, `ebreak` | No | No |
 
 ## Simulation
@@ -61,11 +61,11 @@ vvp sim.out
 ### Phase 1: Core correctness (in progress)
 - [x] Fetch / decode / execute / memory / writeback datapath wired and working
 - [x] `addi`, `add`, `sw`, `lw` verified against expected register and memory values
-- [ ] Remaining ALU operations verified: `sub`, `sll`, `slt`, `sltu`, `xor`, `srl`, `sra`, `or`, `and`
-- [ ] All 6 branch conditions verified, both taken and not-taken: `beq`, `bne`, `blt`, `bge`, `bltu`, `bgeu`
-- [ ] `jal` / `jalr` verified (including return-address writeback and jalr's bit-0 clear)
-- [ ] `lui` / `auipc` verified
-- [ ] x0 hardwired-zero behaviour verified (reads as zero, writes discarded)
+- [x] Remaining ALU operations verified: `sub`, `sll`, `slt`, `sltu`, `xor`, `srl`, `sra`, `or`, `and` (plus all immediate ALU ops)
+- [x] All 6 branch conditions verified, both taken and not-taken: `beq`, `bne`, `blt`, `bge`, `bltu`, `bgeu`
+- [x] `jal` / `jalr` verified (including return-address writeback and jalr's bit-0 clear)
+- [x] `lui` / `auipc` verified
+- [x] x0 hardwired-zero behaviour verified (reads as zero, writes discarded)
 - [ ] Sub-word loads and stores implemented and verified: `lb`, `lh`, `lbu`, `lhu`, `sb`, `sh`
 - [ ] Passes the official **riscv-arch-test** compliance suite
 

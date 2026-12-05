@@ -48,7 +48,8 @@ module decoder #(
 	output reg [3:0] o_alu_op,
 	output wire [REG_ADDR_WIDTH - 1: 0] o_rs1_addr,
 	output wire [REG_ADDR_WIDTH - 1: 0] o_rs2_addr,
-	output wire [REG_ADDR_WIDTH - 1: 0] o_rd_addr
+	output wire [REG_ADDR_WIDTH - 1: 0] o_rd_addr,
+	output wire [2:0] o_funct3
 	
 );
 
@@ -58,6 +59,7 @@ module decoder #(
 	assign o_rd_addr	= i_inst[11:7];
 	
 	wire [2:0] funct3	= i_inst[14:12];
+	assign o_funct3	= funct3;
 	wire	funct7_5	= i_inst[30];
 	
 	
@@ -136,4 +138,4 @@ module decoder #(
 	end
 		
 
-endmodule
+endmodule

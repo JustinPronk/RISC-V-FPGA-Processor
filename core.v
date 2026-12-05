@@ -36,6 +36,7 @@ module core#(
 	wire [2:0] branch_op;
 	wire [3:0] alu_op;
 	wire [4:0] rs1_addr, rs2_addr, rd_addr;
+	wire [2:0] funct3;
 	
 	decoder u_decoder (
 		.i_inst	(instr),
@@ -50,7 +51,8 @@ module core#(
 		.o_alu_op	(alu_op),
 		.o_rs1_addr	(rs1_addr),
 		.o_rs2_addr	(rs2_addr),
-		.o_rd_addr	(rd_addr)
+		.o_rd_addr	(rd_addr),
+		.o_funct3	(funct3)
 	);
 	
 	wire [`DATA_WIDTH-1:0] rs1_data, rs2_data, wb_data;
@@ -104,12 +106,30 @@ module core#(
 	
 	
 	
-	wire [`DATA_WIDTH-1:0] mem_rdata;
+	wire [`DATA_WIDTH-1:0] mem_rdata_raw, mem_rdata, store_data;
+	wire [3:0] store_be;
+	
+	store_unit u_store (
+		.i_funct3	(funct3),
+		.i_offset	(alu_result[1:0]),
+		.i_data	(rs2_data),
+		.o_data	(store_data),
+		.o_be	(store_be)
+	);
+	
 	data_memory #(.MEM_SIZE(MEM_SIZE)) u_dmem (
 		.i_clk	(clk),
 		.i_we	(mem_write),
-		.i_data	(rs2_data),
+		.i_be	(store_be),
+		.i_data	(store_data),
 		.i_addr	(alu_result[ADDR_WIDTH+1:2]),
+		.o_data	(mem_rdata_raw)
+	);
+	
+	load_unit u_load (
+		.i_funct3	(funct3),
+		.i_offset	(alu_result[1:0]),
+		.i_data	(mem_rdata_raw),
 		.o_data	(mem_rdata)
 	);
 	
@@ -120,4 +140,4 @@ module core#(
 
 endmodule															
 	
-	
+	
